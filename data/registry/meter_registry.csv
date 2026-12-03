@@ -1,0 +1,4 @@
+meter_id,building_id,building_type,high_kwh_threshold
+m-lib,b-lib,library,8
+m-lab,b-lab,teaching_lab,14
+m-gym,b-gym,sports,11

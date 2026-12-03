@@ -1,0 +1,3 @@
+meter_id,building_id,building_type,high_kwh_threshold
+m1,b1,lab,20
+m2,b2,hall,20

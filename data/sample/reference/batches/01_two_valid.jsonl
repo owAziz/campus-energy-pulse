@@ -1,0 +1,3 @@
+{"event_id":"e1","meter_id":"m1","interval_start":"2026-03-02T08:00:00Z","received_at":"2026-03-02T08:00:20Z","kwh":10,"revision":1}
+{"event_id":"e2","meter_id":"m1","interval_start":"2026-03-02T08:15:00Z","received_at":"2026-03-02T08:15:20Z","kwh":12,"revision":1}
+{"event_id":"e7","meter_id":"m2","interval_start":"2026-03-02T08:00:00Z","received_at":"2026-03-02T08:00:25Z","kwh":5,"revision":1}

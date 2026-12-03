@@ -1,0 +1,21 @@
+.venv/
+.hadoop/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# generated stream and the lake from a local run
+data/generated/
+lake/
+output/
+checkpoints/
+
+# spark / derby leftovers
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+.idea/
+.vscode/

@@ -1,0 +1,15 @@
+building_id,weekday,open_local,close_local
+b1,mon,08:00,18:00
+b1,tue,08:00,18:00
+b1,wed,08:00,18:00
+b1,thu,08:00,18:00
+b1,fri,,
+b1,sat,09:00,13:00
+b1,sun,09:00,13:00
+b2,mon,08:00,16:00
+b2,tue,08:00,16:00
+b2,wed,08:00,16:00
+b2,thu,08:00,16:00
+b2,fri,08:00,16:00
+b2,sat,,
+b2,sun,,
