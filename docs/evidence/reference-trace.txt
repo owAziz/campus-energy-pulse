@@ -1,0 +1,7 @@
+b1 2026-03-02 (Asia/Riyadh)
+total_kwh=50.0  status=partial  accepted=3/96  coverage_pct=3.125  spikes=1
+readings:
+  2026-03-02 11:00:00  10.0 kWh  rev 1  event e1  bronze 01_two_valid, 02_redelivery
+  2026-03-02 11:15:00  16.0 kWh  rev 2  event e5  bronze 04_correction
+  2026-03-02 11:45:00  24.0 kWh  rev 1  event e4  bronze 05_late
+sum of silver rows = 50.0

@@ -1,0 +1,7 @@
+batch_id,events_received,duplicate_events,rejected,new_readings,corrected_readings,late_readings,conflicts
+01_two_valid,3,0,0,3,0,0,0
+02_redelivery,1,1,0,0,0,0,0
+03_negative,1,0,1,0,0,0,0
+04_correction,1,0,0,0,1,1,0
+05_late,1,0,0,1,0,1,0
+06_old_revision,1,0,0,0,0,0,0

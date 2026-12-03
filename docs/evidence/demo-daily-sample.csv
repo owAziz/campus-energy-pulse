@@ -1,0 +1,13 @@
+building_id,building_type,local_date,timezone,total_kwh,spike_intervals,expected_intervals,accepted_intervals,coverage_pct,total_is_partial,reading_status
+b-lab,teaching_lab,2026-03-03,Asia/Riyadh,597.2530000000003,5,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-01,Asia/Riyadh,425.57,3,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-02,Asia/Riyadh,417.756,2,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-07,Asia/Riyadh,418.51999999999987,2,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-08,Asia/Riyadh,420.9150000000001,2,96,95,98.95833333333334,True,partial
+b-lab,teaching_lab,2026-03-02,Asia/Riyadh,575.616,2,96,96,100.0,False,complete
+b-lab,teaching_lab,2026-03-05,Asia/Riyadh,578.481,2,96,96,100.0,False,complete
+b-lib,library,2026-03-03,Asia/Riyadh,261.71900000000005,2,96,95,98.95833333333334,True,partial
+b-lib,library,2026-03-04,Asia/Riyadh,266.823,2,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-03,Asia/Riyadh,413.1029999999998,1,96,95,98.95833333333334,True,partial
+b-gym,sports,2026-03-04,Asia/Riyadh,415.3289999999998,1,96,96,100.0,False,complete
+b-lab,teaching_lab,2026-03-01,Asia/Riyadh,569.73,1,96,96,100.0,False,complete

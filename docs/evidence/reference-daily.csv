@@ -1,0 +1,5 @@
+building_id,building_type,local_date,timezone,total_kwh,spike_intervals,expected_intervals,accepted_intervals,coverage_pct,total_is_partial,reading_status
+b1,lab,2026-03-02,Asia/Riyadh,50.0,1,96,3,3.125,True,partial
+b1,lab,2026-03-03,Asia/Riyadh,,0,96,0,0.0,True,no_readings
+b2,hall,2026-03-02,Asia/Riyadh,5.0,0,96,1,1.0416666666666665,True,partial
+b2,hall,2026-03-03,Asia/Riyadh,,0,96,0,0.0,True,no_readings

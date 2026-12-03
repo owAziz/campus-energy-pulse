@@ -1,0 +1,2 @@
+meter_id,building_id,prediction_at,last_interval_start,last_interval_kwh,avg_4_intervals,readings_in_window,window_incomplete,is_operating_hours
+m1,b1,2026-03-02 12:00:00,2026-03-02 11:15:00,12.0,11.0,2,True,True

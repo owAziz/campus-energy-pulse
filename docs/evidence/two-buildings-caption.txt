@@ -1,0 +1,1 @@
+Plotted b-lab and b-lib on 2026-03-03. b-lab has 5 interval(s) over its threshold. Breaks in the line are missing accepted readings. They are not drawn as zero, and the daily total for an incomplete day is marked partial.
