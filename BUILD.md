@@ -18,13 +18,13 @@ How the pipeline is assembled. `requirements.md` is the checklist. This file is 
 ## Layout
 
 ```
-src/campus_energy/    pipeline code
-data/registry/        demo registry and schedule (small, committed)
-data/sample/reference the worked example, hand written
-data/generated/       full stream, not committed
-tests/                the acceptance cases
-docs/                 dictionary, diagram, outputs from a real run
-notebooks/            one notebook that runs the pipeline and draws the chart
+campus_energy_pulse.ipynb   run the pipeline and draw the chart
+outputs/                      files from a real run
+src/campus_energy/            pipeline code
+data/registry/                demo registry and schedule (small, committed)
+data/sample/reference         the worked example, hand written
+data/generated/               full stream, not committed
+tests/                        the acceptance cases
 ```
 
 ## Steps
@@ -35,7 +35,7 @@ notebooks/            one notebook that runs the pipeline and draws the chart
 4. Gold daily table from the current silver rows plus a spine of building-days, so a silent day is not dropped.
 5. Features from revision history with the availability cutoff. Targets in a second write.
 6. Batch report and a trace from one daily total back to bronze.
-7. Acceptance tests against the reference sample, then a demo run that writes the files under `docs/evidence`.
+7. Acceptance tests against the reference sample, then a demo run that writes the files under `outputs/`.
 8. Notebook and README last, once the commands are real.
 
 ## Checks to run

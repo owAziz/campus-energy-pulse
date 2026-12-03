@@ -1,4 +1,4 @@
-"""Write the small files under docs/evidence from a real run."""
+"""Write the small files under outputs from a real run."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from campus_energy.spark_session import get_spark
 from campus_energy.storage import Lake, delta_path, read_delta
 from campus_energy.trace import trace_building_day
 
-EVIDENCE = ROOT / "docs" / "evidence"
+EVIDENCE = ROOT / "outputs"
 REF = ROOT / "data" / "sample" / "reference"
 BATCHES = [
     "01_two_valid",
