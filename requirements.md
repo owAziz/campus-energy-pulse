@@ -1,108 +1,78 @@
-# Campus Energy Pulse — requirements
+# Checklist
 
-Optional enrichment project for SDA-DSC-214. It is not part of the course grade and it does not go in the lab repo.
+Optional enrichment for SDA-DSC-214. Not graded, and it does not go in the lab repo.
 
-The building operations team at a fictional university wants three things from 15-minute electricity readings: where consumption went up, when it happened, and whether the number can be trusted. Meter events, the meter registry, and building schedules arrive as separate files. The job is a reliable pipeline. No model is trained.
+Fictional university. Ops wants to know which building used more electricity, when, and whether the total is missing pieces. The meters, the building list, and the opening hours are three different files. The job is the pipeline. I am not training anything.
 
-## Sources
+## Files
 
-Generate the stream in Python with a fixed seed. Do not use real campus data, and do not use anything that needs a key or a paid account.
+Python generator, fixed seed, no real campus data and no API key.
 
-Minimum size: 3 buildings, 1 meter each, at least 7 days, one reading per 15 minutes. Each reading is the energy used during that interval, in kWh, not a cumulative meter total.
+At least 3 buildings, 1 meter each, 7 days, one kWh per 15 minutes. The value is the energy in that interval, not a running meter total.
 
-Keep a small hand-checked sample separate from the larger generated stream. The sample follows the four-interval example in the brief (threshold 20 kWh).
+A small hand-written sample stays separate from the generated week. That sample is the four-interval example (threshold 20 kWh).
 
-| Source | Fields | Role |
-| --- | --- | --- |
-| `meter_events.jsonl` | `event_id`, `meter_id`, `interval_start`, `received_at`, `kwh`, `revision` | Raw readings and later corrections |
-| `meter_registry.csv` | `meter_id`, `building_id`, `building_type`, `high_kwh_threshold` | Which building a meter belongs to, and the spike threshold |
-| `building_schedule.csv` | `building_id`, `weekday`, `open_local`, `close_local` | Operating hours. A closed day has both times blank |
+| File | Fields |
+| --- | --- |
+| `meter_events.jsonl` | `event_id`, `meter_id`, `interval_start`, `received_at`, `kwh`, `revision` |
+| `meter_registry.csv` | `meter_id`, `building_id`, `building_type`, `high_kwh_threshold` |
+| `building_schedule.csv` | `building_id`, `weekday`, `open_local`, `close_local` |
 
-Store and compare times in UTC. Daily indicators and the schedule use `Asia/Riyadh`.
+Blank open and close means the building is closed that day. Compare times in UTC. Show the day and the schedule in `Asia/Riyadh`.
 
 ## Bronze
 
-- Load the registry and the schedule as batch files. Load meter events in small batches.
-- Keep every message as it arrived, including duplicates and bad values.
-- Record `batch_id`, the event's receive time, and a source name.
-- The stream is JSONL on disk (not Kafka).
-- A batch is finished only after its outputs are saved. The checkpoint is the list of finished batch ids. A later run skips those ids.
+Load the registry and the schedule once. Load meter events in small batches, and keep every line as it arrived, duplicates and bad values included. Each line gets a `batch_id`, the receive time, and a source name. JSONL on disk, not Kafka.
+
+A batch is finished only after its outputs are saved. The checkpoint is the list of finished batch ids. The next run skips them.
 
 ## Silver
 
-Business key: `meter_id` + `interval_start`. Use PySpark and Delta Lake.
+PySpark and Delta. The key is `meter_id` + `interval_start`.
 
-Reject a message, with a specific reason and the `batch_id`, when:
+Quarantine, with a reason and the batch id, when a required field is missing, the meter is unknown, kWh is negative, or the timestamp is not on a 15-minute boundary. Do not store a bad reading as zero.
 
-- a required field is missing
-- the meter is not in the registry
-- `kwh` is negative
-- `interval_start` is not on a 15-minute boundary
+A repeated `event_id` stays in bronze and is not processed again. Same key, same revision, different kWh is a conflict and does not replace the value already kept. The current row is the highest valid revision. An older revision never wins.
 
-A negative or missing reading is never stored as zero.
+Keep every accepted revision, with the `received_at` of the first copy that was accepted. That is what "as of this time" is rebuilt from. A late reading belongs to its own interval, and that building-day is recomputed. Two Delta versions of the current table should show a correction.
 
-Other rules:
+## Daily table
 
-- The same `event_id` again is a redelivery. Keep it in bronze, do not process it again.
-- Same key, same revision, different `kwh`: log a conflict. Do not replace the accepted value.
-- The current table keeps the highest valid revision for each key. An older revision never overwrites it.
-- Merge incrementally. Keep every accepted revision, with the time it first became available (`received_at` of the first copy we accepted). That history is what "as of this moment" is rebuilt from.
-- A late reading is applied to the interval it belongs to, not to the day it showed up. The affected building-day is recomputed.
-- Show the correction with two Delta versions of the current table.
+`building_energy_daily`, one row per building and local date.
 
-## Gold
-
-`building_energy_daily`: one row per building and local date.
-
-| Column | Meaning |
-| --- | --- |
-| Total kWh | Sum of known valid readings. Null when the day has no accepted readings. Zero only when accepted readings sum to zero |
-| Spike intervals | Readings strictly above that building's threshold |
-| Expected intervals | 96. The meter is expected all day, including closed days. The schedule is not the metering schedule |
-| Accepted intervals | Distinct valid intervals |
-| Coverage | Accepted ÷ expected, as a percent. Never divided by the number of messages |
-
-When coverage is under 100%, mark the total as partial. A day with no readings is not shown as a zero-consumption day.
+Total kWh is the sum of valid readings. Null if none arrived. Zero only if the accepted readings really sum to zero. A spike is strictly above that building's threshold. Expected intervals are 96, including closed days. Accepted intervals are distinct valid intervals. Coverage is accepted / 96, never divided by the message count. Under 100% the total is partial. No readings is not the same as zero consumption.
 
 ## Features
 
-`energy_features`, keyed by `meter_id` + `prediction_at`. At least:
+`energy_features`, key `meter_id` + `prediction_at`.
 
 - kWh of the last interval that had already ended and was already available
-- average of the readings available in the previous four intervals
-- how many of those four were present, and a flag when the window is short
-- whether `prediction_at` falls inside the published operating hours
+- average of however many of the previous four intervals were available
+- how many of the four were present, and a flag when that is short
+- whether `prediction_at` is inside the published opening hours
 
-Only revisions with `available_at <= prediction_at` are visible. Recomputing an old `prediction_at` after a late reading or a correction must return the same feature row.
+Only revisions with `available_at` at or before `prediction_at`. Rebuilding an old `prediction_at` after a late row or a correction has to return the same feature row.
 
-The next-hour kWh is a label in a separate table, `energy_targets`. It is not an input to the features.
+Next-hour kWh is `energy_targets`. It is a label. The feature code does not read it.
 
-## Quality
+## Report
 
-Each batch writes a short report: messages received, duplicates, rejected, new readings, corrected readings, late readings, conflicts, and the `batch_id`. A message is not a unique reading. Those counters are not a partition; a correction can also be late.
+Per batch: received, duplicates, rejected, new, corrected, late, conflicts, batch id. A message is not a unique reading. A correction can also be late, so the counters are not slices of one total.
 
-Trace one daily total back to the silver readings and to the bronze batch that delivered each of them.
+One daily number has to be traceable to the silver rows and to the bronze batch for each of them. One chart of two buildings, or of a spike, with a note that a missing reading is a gap and not a zero.
 
-Include a diagram from the files to the outputs, and one chart that compares two buildings or shows a spike, with a note on what a missing reading does to the picture.
+## What pytest has to show
 
-## Acceptance checks
+- Replaying a finished batch does not change readings, totals, or spikes.
+- Stopping after a finished batch and continuing matches a straight run.
+- A correction changes that key and its building-day. Another building stays put. An older revision does not restore the old value.
+- A late arrival changes coverage on the interval's own day, not on the day it arrived when those differ.
+- An invalid row is quarantined with a reason and is in neither the total nor the coverage.
+- The same `prediction_at`, after a late correction, still has the same feature row.
+- Window: 10 and 12 kWh give 22 kWh and 50% of 4 intervals. Resending the 10 does nothing. −4 is quarantined. Correcting 12 to 16 replaces 12. A late 24 kWh on the fourth interval ends at 50 kWh, 75%, 1 spike, 1 quarantined row.
 
-| Case | What must be true |
-| --- | --- |
-| Replay a finished batch | No new logical readings. Totals and spike counts stay the same |
-| Resume | Stop after a finished batch, continue from the checkpoint. Same result as a straight run |
-| Correct a reading | That key and its building-day change. Another building does not. An older revision does not restore the old value |
-| Late arrival | Coverage moves on the interval's own day, not on the receive day when those differ |
-| Invalid record | Quarantine, with a reason. Out of the total and out of coverage |
-| No future leakage | Same `prediction_at` after a late correction: same feature row |
-| Worked window | Two readings, 10 and 12 kWh, give 22 kWh and 50% of a 4-interval window. Resending the 10 does nothing. −4 is quarantined. Correcting 12 to 16 replaces 12. A late 24 kWh on the fourth interval finishes at 50 kWh, 75% coverage, 1 spike, 1 quarantined record |
+The 50% and 75% figures are that four-interval window. The daily row still uses 96.
 
-Daily coverage still uses the 96 intervals of the local day. The 50% / 75% figures belong to the four-interval window only.
+Done when someone else can rerun it, see where a number came from, see a bad row, a correction, and a rerun, and check that the features do not use later information.
 
-## Done when
-
-Someone else can run it from a fresh environment, see where a number came from, see an error, a correction, and a rerun, and check that the feature table does not use later information.
-
-## Out of scope
-
-Kafka, a schema-evolution exercise, a forecast model, dbt, cloud deployment, and anything inside the course lab repository.
+Kafka, a schema change, a forecast, dbt, and deploying it are out of scope.

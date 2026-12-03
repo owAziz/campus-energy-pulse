@@ -1,4 +1,4 @@
-"""Daily building indicators from the current silver readings."""
+"""One row per building and local day, from the current readings."""
 
 from __future__ import annotations
 

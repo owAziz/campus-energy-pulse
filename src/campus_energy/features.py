@@ -1,4 +1,4 @@
-"""Features as of prediction time. The next-hour label is written beside them, never into them."""
+"""Features as of a time. The next-hour number is written next to them, not into them."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""One chart: two buildings on the day with the most spikes. Gaps stay gaps."""
+"""Two buildings on the day with the most spikes. Missing slots stay missing."""
 
 from __future__ import annotations
 
@@ -79,8 +79,8 @@ def save_two_building_chart(spark: SparkSession, lake: Lake, timezone_name: str,
     )
     if partial:
         note += (
-            "Breaks in the line are missing accepted readings. They are not drawn as zero, "
-            "and the daily total for an incomplete day is marked partial."
+            "Gaps are missing readings, left blank rather than drawn as zero. "
+            "The daily total for that day is marked partial."
         )
     else:
         note += "Both lines are complete for this day, so the daily total is not marked partial."

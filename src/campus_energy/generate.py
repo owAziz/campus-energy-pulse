@@ -1,4 +1,4 @@
-"""Simulated campus meters. Seed 214, so the same file comes out every time."""
+"""Fake meters. Seed 214, so the file does not change between runs."""
 
 from __future__ import annotations
 

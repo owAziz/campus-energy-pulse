@@ -2,7 +2,7 @@
 
 Times in the lake are UTC. `local_date`, opening hours, and the chart use `Asia/Riyadh` (UTC+3, no daylight saving).
 
-A message is one JSONL line. A reading is one accepted revision of `meter_id` + `interval_start`. Replaying a message does not create another reading.
+A message is one JSONL line. A reading is one accepted revision of `meter_id` + `interval_start`. Replaying a message does not make a second reading.
 
 ## meter_events.jsonl
 
@@ -33,7 +33,7 @@ A message is one JSONL line. A reading is one accepted revision of `meter_id` + 
 | open_local | HH:MM | Blank together with `close_local` means the building is closed that day |
 | close_local | HH:MM | Exclusive. 08:00–18:00 does not include 18:00 |
 
-The schedule does not decide how many intervals are expected. Meters are expected 96 times a local day, including closed days. The schedule is only the operating-hours flag on the feature table.
+The schedule does not set the expected count. A meter is expected 96 times on a local day, closed days included. The schedule is only the open/closed flag on the features.
 
 ## Silver
 
@@ -78,11 +78,11 @@ A revision is visible only when `available_at <= prediction_at` and the interval
 
 ## energy_targets
 
-Separate on purpose. `target_next_hour_kwh` is the sum of the four intervals that start at `prediction_at`. It is a label. The feature code does not read this table.
+`target_next_hour_kwh` is the sum of the four intervals that start at `prediction_at`. It is the label. The feature code does not read this table.
 
 ## Batch report
 
-`events_received` counts messages. The other counters are not a split of that total: a correction can also be late, and a repeated event id is a duplicate rather than a new reading.
+`events_received` is messages. The other counters are not pieces of that total. A correction can also be late, and a repeated event id is a duplicate, not a new reading.
 
 | Field | Counts |
 | --- | --- |

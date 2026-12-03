@@ -1,4 +1,4 @@
-"""Follow one daily total back to silver and to the bronze batch that carried it."""
+"""One daily total, back to the silver rows and the bronze batch."""
 
 from __future__ import annotations
 

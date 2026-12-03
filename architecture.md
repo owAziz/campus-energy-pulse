@@ -20,6 +20,6 @@ flowchart LR
   daily --> trace[One total traced back to a batch]
 ```
 
-Bronze keeps the message. Silver decides whether it becomes a reading. Gold and the feature table are rebuilt from silver for the dates in the run, so a correction cannot leave yesterday's total stale.
+Bronze keeps the message. Silver decides if it becomes a reading. The daily table and the features are rebuilt from silver for the dates in the run, so a correction does not leave yesterday's total sitting there.
 
-The checkpoint is a list of batch ids. It is written after that batch's bronze, silver, gold, features, and report are on disk. A later run skips those ids.
+The checkpoint is a list of batch ids. It is written after that batch's tables and the report are on disk. The next run skips those ids.
