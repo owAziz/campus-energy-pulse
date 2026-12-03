@@ -46,7 +46,7 @@ A batch id is appended to `checkpoints/completed_batches.json` only after those 
 
 ## Trace and the chart
 
-`docs/architecture.md` is the path from the files to the tables. `docs/data-dictionary.md` is the fields and the units. `docs/evidence/` is output from an actual run, not numbers typed in from the brief. `reference-trace.txt` follows the b1 total on 2026-03-02 back to the silver rows and the bronze batches. The chart is two buildings on the noisiest day in the demo; gaps in the line are missing readings, not zeros.
+`docs/architecture.md` is the path from the files to the tables. `docs/data-dictionary.md` is the fields and the units. `docs/evidence/` is output from an actual run, not numbers typed in from the brief. The run that wrote those files is commit `9f251de611c70880085bbdff4ab14e9730fbc0fd`. `reference-trace.txt` follows the b1 total on 2026-03-02 back to the silver rows and the bronze batches. The chart is two buildings on the noisiest day in the demo; gaps in the line are missing readings, not zeros.
 
 ## The part that took the longest
 
